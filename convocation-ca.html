@@ -605,22 +605,13 @@ function buildPVBody(S,M,images,sz,small,pvVotes){
  body+=head("1. Présences et quorum");
  const C=caComposition(S.opts);
  if(!C)throw Error("Choisir la composition du CA avant de générer le procès-verbal.");
- body+=line("Composition de référence : "+C.nominal+" sièges. Lignes préparées : "+C.total+".");
  if(C.total!==C.nominal)body+=w("Configuration particulière : vérifier la composition effective et les désignations avec les autorités compétentes.",{b:1,sz:small},{after:100});
- body+=w("Renseigner les noms dans les cellules vides. Présence : P = présent ; E = excusé ; A = absent ; V = siège vacant. Si remplacement autorisé, noter le nom du remplaçant et sa présence. Un seul siège est compté.",{i:1,sz:small},{after:100});
  if(C.lycee)body+=w("Représentants des élèves : identifier au moins un représentant des classes post-baccalauréat si elles existent.",{i:1,sz:small},{after:80});
  body+=line("Liste nominative : voir la feuille d’émargement annexée au présent procès-verbal.");
- body+=head("Participants consultatifs / invités – hors quorum");
- for(const label of C.consult)body+=fill(label);
- body+=fill("Autres invités / personnes entendues")+blank()+blank();
- body+=line("Membres en exercice : ……    Membres présents habilités à siéger à l’ouverture : ……");
+ body+=line("Membres présents habilités à siéger à l’ouverture : ……");
  body+=line("Quorum requis (majorité des membres en exercice) : ……");
  body+=line("Quorum constaté : ☐ atteint  ☐ non atteint  ☐ nouvelle réunion après défaut de quorum");
- body+=fill("Observations / date de la précédente réunion le cas échéant");
  body+=w("Rappel : article R. 421-25 du Code de l’éducation. Si le quorum n’est pas atteint à la première réunion, une nouvelle réunion est convoquée dans le délai réglementaire ; elle peut alors délibérer quel que soit le nombre de membres présents.",{i:1,sz:small},{after:160});
- body+=head("2. Déroulement de la séance – points de l’ordre du jour");
- body+=w("Indiquer les modifications éventuelles de l’ordre du jour et compléter les points effectivement examinés. Supprimer les rubriques de vote sans objet.",{i:1,sz:small},{after:120});
- body+=fill("Ordre du jour effectivement examiné / modifications");
  let n=0;
  function point(p){
    let z=w((++n)+". "+p,{b:1},{before:180,after:70,keepNext:1});
@@ -628,8 +619,8 @@ function buildPVBody(S,M,images,sz,small,pvVotes){
    z+=w("Décision / avis / suites à donner :",{b:1,sz:small},{after:40,keepNext:1})+blank();
    if(pvVotes){
      z+=w("Vote (si applicable – sinon supprimer) :",{b:1,sz:small},{after:40,keepNext:1});
-     z+=line("Modalité : …………  Votants : ……  Pour : ……  Contre : ……  Abstentions : ……");
-     z+=line("Blancs / nuls : ……   Résultat : ………………………   Référence de l’acte : ……………");
+     z+=line("Votants : ……  Pour : ……  Contre : ……  Abstentions : ……");
+     z+=line("Résultat : ☐ Résolution adoptée.  ☐ Résolution rejetée.");
    }
    return z;
  }
@@ -639,10 +630,8 @@ function buildPVBody(S,M,images,sz,small,pvVotes){
  }
  if(!O.rubriques.length)body+=point("[Point à compléter]");
  if(O.questionsDiverses)body+=point("Questions diverses");
- body+=head("3. Clôture de séance");
- body+=fill("Heure de levée de séance")+fill("Prochaine séance (si fixée)")+fill("Annexes / documents joints");
- body+=head("4. Validation et signatures");
- body+=fill("Date d’adoption / de validation (selon les modalités applicables)");
+ body+=head("2. Clôture de séance");
+ body+=fill("Heure de levée de séance");
  body+=w("Présidence de séance                                      Secrétariat de séance",{b:1},{before:120,after:640});
  body+=line("Nom et signature :                                            Nom et signature :");
  body+=buildAttendanceBody(S,small,true);
