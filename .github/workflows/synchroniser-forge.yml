@@ -1,0 +1,77 @@
+name: Synchronisation vers la Forge Education
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_run:
+    workflows:
+      - Actualisation et contrôle des cartes
+      - Compléments ULIS et SEGPA Onisep
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '17 4 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: synchronisation-forge
+  cancel-in-progress: false
+
+jobs:
+  synchroniser:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Recuperer la version actuelle de GitHub
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Synchroniser le portail sans ecraser la configuration Forge
+        shell: bash
+        env:
+          FORGE_TOKEN: ${{ secrets.FORGE_TOKEN }}
+          FORGE_URL: https://forge.apps.education.fr/plaquetyannick/portail-scolaire-yannick-girardin.git
+        run: |
+          set -euo pipefail
+          if [[ -z "$FORGE_TOKEN" ]]; then
+            echo "::error::Le secret FORGE_TOKEN est absent."
+            exit 1
+          fi
+
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          cat > "$tmp/askpass" <<'EOF'
+          #!/bin/sh
+          case "$1" in
+            *Username*) printf '%s\n' oauth2 ;;
+            *Password*) printf '%s\n' "$FORGE_TOKEN" ;;
+            *) exit 1 ;;
+          esac
+          EOF
+          chmod 700 "$tmp/askpass"
+          export GIT_ASKPASS="$tmp/askpass"
+          export GIT_TERMINAL_PROMPT=0
+
+          git -c credential.helper= clone --single-branch --branch main "$FORGE_URL" "$tmp/forge"
+          mkdir "$tmp/source"
+          git archive HEAD | tar -xf - -C "$tmp/source"
+
+          # Mise a jour non destructive : pas de suppression des fichiers propres a la Forge.
+          rsync -a --exclude='/.git/' --exclude='/.github/' --exclude='/.gitlab/' --exclude='/.gitlab-ci.yml' --exclude='/gitlab-ci.yml' "$tmp/source/" "$tmp/forge/"
+
+          cd "$tmp/forge"
+          git config user.name "Synchronisation GitHub"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "La Forge est deja a jour."
+            exit 0
+          fi
+          git commit -m "Synchroniser le portail scolaire depuis GitHub"
+          # Aucun push force : en cas de modification concurrente, le push echoue sans perte.
+          git -c credential.helper= push origin HEAD:main
