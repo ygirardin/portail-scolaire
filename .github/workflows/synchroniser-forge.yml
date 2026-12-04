@@ -35,7 +35,7 @@ jobs:
         shell: bash
         env:
           FORGE_TOKEN: ${{ secrets.FORGE_TOKEN }}
-          FORGE_URL: https://forge.apps.education.fr/plaquetyannick/portail-scolaire-yannick-girardin.git
+          FORGE_URL: https://forge.apps.education.fr/ressources-administratives-yg/95.git
         run: |
           set -euo pipefail
           if [[ -z "$FORGE_TOKEN" ]]; then
