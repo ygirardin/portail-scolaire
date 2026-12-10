@@ -1,6 +1,6 @@
 {
   "source": "Annuaire de l’éducation nationale",
-  "date": "2026-11-20",
+  "date": "2026-12-10",
   "cartes": {
     "ulis": {
       "etablissements": 4155,
@@ -8,7 +8,7 @@
       "source": 4177,
       "coordonnees_invalides": 9,
       "doublons": 13,
-      "ajouts": 16,
+      "ajouts": 0,
       "absents_de_la_source": 0
     },
     "segpa": {
@@ -17,8 +17,8 @@
       "source": 1497,
       "coordonnees_invalides": 6,
       "doublons": 0,
-      "ajouts": 3,
-      "absents_de_la_source": 1
+      "ajouts": 0,
+      "absents_de_la_source": 0
     },
     "sections-sportives": {
       "etablissements": 2715,
@@ -26,8 +26,8 @@
       "source": 2725,
       "coordonnees_invalides": 5,
       "doublons": 5,
-      "ajouts": 36,
-      "absents_de_la_source": 25
+      "ajouts": 0,
+      "absents_de_la_source": 0
     },
     "sections-internationales": {
       "etablissements": 185,
@@ -35,8 +35,8 @@
       "source": 185,
       "coordonnees_invalides": 0,
       "doublons": 0,
-      "ajouts": 2,
-      "absents_de_la_source": 1
+      "ajouts": 0,
+      "absents_de_la_source": 0
     }
   }
 }
